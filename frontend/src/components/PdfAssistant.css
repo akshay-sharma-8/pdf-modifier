@@ -1,0 +1,39 @@
+.pdf-ai {
+  position: absolute;
+  z-index: 80;
+  top: 12px;
+  right: 16px;
+  width: min(370px, calc(100% - 24px));
+  max-height: calc(100% - 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--border-med);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+}
+.pdf-ai [hidden], .pdf-ai[hidden] { display: none; }
+.pdf-ai header, .pdf-ai h2, .pdf-ai-tabs, .pdf-ai-actions { display: flex; gap: 8px; align-items: center; }
+.pdf-ai header { justify-content: space-between; }
+.pdf-ai h2 { font-size: 17px; margin: 0; }
+.pdf-ai h3, .pdf-ai label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+.pdf-ai p, .pdf-ai blockquote { line-height: 1.5; overflow-wrap: anywhere; }
+.pdf-ai blockquote { margin: 10px 0; padding: 8px 12px; border-left: 2px solid var(--accent); background: var(--surface-2); }
+.pdf-ai select, .pdf-ai textarea { box-sizing: border-box; width: 100%; color: inherit; background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: var(--r-sm); font: inherit; padding: 8px; }
+.pdf-ai textarea { resize: vertical; }
+.pdf-ai button { cursor: pointer; background: var(--surface-2); color: var(--text-1); border: 1px solid var(--border-med); border-radius: var(--r-sm); padding: 7px 10px; font: inherit; }
+.pdf-ai button:disabled { cursor: default; opacity: .6; }
+.pdf-ai button[aria-pressed="true"], .pdf-ai .pdf-ai-primary { background: var(--accent); color: white; }
+.pdf-ai-tabs { margin: 14px 0; }
+.pdf-ai .pdf-ai-cite { display: block; margin-top: 5px; color: var(--accent); padding: 2px 5px; }
+.pdf-ai-chat-log { max-height: 40vh; overflow: auto; }
+.pdf-ai-turn + .pdf-ai-turn { border-top: 1px solid var(--border); }
+.pdf-ai form button { margin-top: 6px; }
+.btn-utility-item.pdf-ai-trigger { width: auto; padding: 0 8px; gap: 5px; font-size: 12px; }
+@media (max-width: 768px) {
+  .pdf-ai { right: 8px; top: 8px; width: min(370px, calc(100% - 16px)); max-height: calc(100dvh - 110px); }
+}

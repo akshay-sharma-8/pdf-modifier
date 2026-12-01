@@ -4,6 +4,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import Optional
 from ..services.pdf_service import PDFService
+from ..services.pdf_assistant import exact_line
 
 router = APIRouter(prefix="/api/pdf", tags=["PDF Operations"])
 service = PDFService()
@@ -22,6 +23,7 @@ class EditRequest(BaseModel):
     newText: str
     color: Optional[str] = None
     targetTextId: Optional[str] = None
+    requireExactTarget: bool = False
     boundingBox: Optional[dict] = None
     origin: Optional[list] = None
     underlined: Optional[bool] = None
@@ -127,6 +129,12 @@ async def edit_text(req: EditRequest):
     safe_replace = req.newText.encode('ascii', errors='backslashreplace').decode('ascii')
     print(f"[EDIT REQUEST] page={req.page}, search='{safe_search}', replace='{safe_replace}', color={req.color}, targetId={req.targetTextId}")
     try:
+        if req.requireExactTarget:
+            if req.page < 1 or not req.targetTextId:
+                raise HTTPException(422, "A page and text selection are required.")
+            line = exact_line(service.get_session_file_path(req.sessionId), req.page, req.targetTextId, req.originalText)
+            req.boundingBox = line.bounding_box.to_dict()
+            req.origin = list(line.origin) if line.origin else None
         result = service.apply_edit(
             session_id=req.sessionId,
             page_number=req.page,

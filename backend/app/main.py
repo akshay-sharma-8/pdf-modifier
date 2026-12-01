@@ -18,6 +18,7 @@ except Exception:
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.endpoints import router
+from backend.app.api.assistant import router as assistant_router
 
 app = FastAPI(
     title="PDFModifier Engine API",
@@ -35,6 +36,7 @@ app.add_middleware(
 )
 
 app.include_router(router)
+app.include_router(assistant_router)
 
 
 @app.get("/")

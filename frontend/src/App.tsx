@@ -4,6 +4,7 @@ import { Sidebar } from './components/Sidebar';
 import { Toolbar } from './components/Toolbar';
 import { Dropzone } from './components/Dropzone';
 import { PdfViewer } from './components/PdfViewer';
+import { PdfAssistant } from './components/PdfAssistant';
 import { FindReplacePanel } from './components/FindReplacePanel';
 import { ShortcutsPanel } from './components/ShortcutsPanel';
 import { PullToRefresh } from './components/PullToRefresh';
@@ -67,6 +68,7 @@ export function App() {
   const [editCount, setEditCount] = useState<number>(0);
   const [redoCount, setRedoCount] = useState<number>(0);
   const [isFindReplaceOpen, setIsFindReplaceOpen] = useState<boolean>(false);
+  const [assistantSession, setAssistantSession] = useState<string | null>(null);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState<boolean>(false);
   const [activeMatchKey, setActiveMatchKey] = useState<string | null>(null);
   const [allSearchMatchIds, setAllSearchMatchIds] = useState<string[]>([]);
@@ -323,6 +325,7 @@ export function App() {
       // Ctrl+F — Find & Replace
       if (ctrl && e.key === 'f') {
         e.preventDefault();
+        setAssistantSession(null);
         if (s.session) setIsFindReplaceOpen((v) => !v);
         return;
       }
@@ -719,7 +722,8 @@ export function App() {
     underlined?: boolean,
     fontSize?: number,
     fontFamily?: string,
-    fontWeight?: string
+    fontWeight?: string,
+    requireExactTarget = false
   ) => {
     if (!session) return;
     const targetPage = pageNumber ?? currentPage;
@@ -777,7 +781,8 @@ export function App() {
         underlined,
         fontSize,
         fontFamily,
-        fontWeight
+        fontWeight,
+        requireExactTarget
       );
 
       if (res.textObjects && res.textObjects.length > 0) {
@@ -839,6 +844,7 @@ export function App() {
         setEditableObjects(pageRes.textObjects || []);
         setImageObjects(pageRes.imageObjects || []);
       } catch (e) {}
+      if (requireExactTarget) throw err;
     } finally {
       setIsProcessing(false);
     }
@@ -1326,6 +1332,7 @@ export function App() {
     }
   };
 
+  const assistantOpen = !!session && assistantSession === session.sessionId;
   const pdfUrl = session ? `${getDownloadUrl(session.sessionId)}?v=${pdfRefreshKey}` : '';
 
   return (
@@ -1337,7 +1344,14 @@ export function App() {
         hasDocument={!!session || isRestoringSession}
         isProcessing={isProcessing}
         isDownloading={isDownloading}
-        onFindReplaceClick={session ? () => setIsFindReplaceOpen((v) => !v) : undefined}
+        onAssistantClick={session ? () => {
+          setIsFindReplaceOpen(false);
+          setAssistantSession(prev => prev === session.sessionId ? null : session.sessionId);
+        } : undefined}
+        onFindReplaceClick={session ? () => {
+          setAssistantSession(null);
+          setIsFindReplaceOpen(v => !v);
+        } : undefined}
         onShortcutsClick={() => setIsShortcutsOpen((v) => !v)}
         theme={theme}
         onToggleTheme={toggleTheme}
@@ -1468,6 +1482,16 @@ export function App() {
               />
             )}
 
+            <PdfAssistant key={session.sessionId} sessionId={session.sessionId} page={currentPage}
+              objects={editableObjects} visible={assistantOpen}
+              editing={isProcessing || isEditingActive} onClose={() => setAssistantSession(null)}
+              onApply={(line, replacement) => handleCommitEdit(line.text, replacement, undefined,
+                line.id, line.boundingBox, line.origin, line.pageNumber, undefined, undefined, undefined, undefined, true)}
+              onPage={page => {
+                setCurrentPage(page);
+                document.getElementById(`pdf-page-${page}`)?.scrollIntoView({ block: 'start' });
+              }}
+            />
             {isFindReplaceOpen && (
               <FindReplacePanel
                 isOpen={isFindReplaceOpen}
@@ -1512,7 +1536,7 @@ export function App() {
         onClose={() => setIsShortcutsOpen(false)}
       />
 
-      <PullToRefresh disabled={isEditingActive || isFindReplaceOpen || isShortcutsOpen || isMobilePagesOpen} />
+      <PullToRefresh disabled={assistantOpen || isEditingActive || isFindReplaceOpen || isShortcutsOpen || isMobilePagesOpen} />
     </div>
   );
 }

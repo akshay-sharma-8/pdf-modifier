@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Download, FilePlus, Loader2, Keyboard, Search, Sun, Moon, MoreVertical, Bug, Layers } from 'lucide-react';
+import { Download, FilePlus, Loader2, Keyboard, Search, Sun, Moon, MoreVertical, Bug, Layers, Sparkles } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
@@ -10,6 +10,7 @@ interface HeaderProps {
   isProcessing?: boolean;
   isDownloading?: boolean;
   onFindReplaceClick?: () => void;
+  onAssistantClick?: () => void;
   onShortcutsClick?: () => void;
   theme?: 'dark' | 'light';
   onToggleTheme?: () => void;
@@ -24,6 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
   isProcessing = false,
   isDownloading = false,
   onFindReplaceClick,
+  onAssistantClick,
   onShortcutsClick,
   theme = 'dark',
   onToggleTheme,
@@ -99,6 +101,11 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Unified Utility Island for Desktop when document is open */}
         {hasDocument && (
           <div className="header-utility-group">
+            {onAssistantClick && (
+              <button className="btn-utility-item pdf-ai-trigger" onClick={onAssistantClick} aria-label="Open PDF assistant">
+                <Sparkles size={14} /> AI assistant
+              </button>
+            )}
             {onFindReplaceClick && (
               <button
                 className="btn-utility-item"
@@ -174,6 +181,14 @@ export const Header: React.FC<HeaderProps> = ({
 
             {isMobileMenuOpen && (
               <div className="mobile-dropdown-menu" id="mobile-dropdown-menu">
+                {onAssistantClick && (
+                  <button className="mobile-dropdown-item" onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    onAssistantClick();
+                  }}>
+                    <Sparkles size={15} /> PDF assistant
+                  </button>
+                )}
                 {onOpenPagesClick && (
                   <button
                     className="mobile-dropdown-item"

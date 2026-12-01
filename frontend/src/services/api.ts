@@ -1,4 +1,4 @@
-import type { SessionInfo, EditResult, AnalyzeResponse } from '../types/pdf';
+import type { SessionInfo, EditResult, AnalyzeResponse, EditableText } from '../types/pdf';
 
 export const getApiBase = (): string => {
   const envUrl = (import.meta as any).env?.VITE_API_URL;
@@ -98,7 +98,8 @@ export async function editPdfText(
   underlined?: boolean,
   fontSize?: number,
   fontFamily?: string,
-  fontWeight?: string
+  fontWeight?: string,
+  requireExactTarget = false
 ): Promise<EditResult> {
   const res = await fetch(`${API_BASE}/edit`, {
     method: 'POST',
@@ -116,6 +117,7 @@ export async function editPdfText(
       fontSize,
       fontFamily,
       fontWeight,
+      requireExactTarget,
     }),
   });
 
@@ -380,3 +382,30 @@ export async function redactPdfArea(
 
 
 
+
+export interface PdfAnswer {
+  message: string;
+  citations: { page: number; quote: string }[];
+}
+
+async function assistantRequest<T>(route: string, body: object, signal: AbortSignal): Promise<T> {
+  const response = await fetch(`${API_BASE}/ai/${route}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body), signal,
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(typeof error.detail === 'string' ? error.detail : 'Could not complete the PDF assistant request.');
+  }
+  return response.json();
+}
+
+export function askPdf(sessionId: string, page: number, question: string, previousQuestion: string, previousQuote: string, signal: AbortSignal) {
+  return assistantRequest<PdfAnswer>('chat', { sessionId, page, question, previousQuestion, previousQuote }, signal);
+}
+
+export function suggestPdfText(sessionId: string, line: EditableText, mode: 'grammar' | 'clarity', signal: AbortSignal) {
+  return assistantRequest<{ replacement: string; changed: boolean }>('suggest', {
+    sessionId, page: line.pageNumber, targetTextId: line.id, originalText: line.text, mode,
+  }, signal);
+}
