@@ -8124,10 +8124,10 @@ html.theme-transitioning .find-replace-card {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 10px 28px -4px rgba(15, 23, 42, 0.38), 0 0 0 1px rgba(37, 99, 235, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 26px -4px rgba(37, 99, 235, 0.45), 0 0 0 1px rgba(29, 78, 216, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8137,14 +8137,15 @@ html.theme-transitioning .find-replace-card {
 
 .ai-chat-fab:hover {
   transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 14px 34px -4px rgba(37, 99, 235, 0.38), 0 0 0 2px rgba(56, 189, 248, 0.35);
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 14px 32px -4px rgba(37, 99, 235, 0.52), 0 0 0 2px rgba(96, 165, 250, 0.4);
 }
 
 [data-theme="dark"] .ai-chat-fab {
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-  color: #0f172a;
-  border-color: rgba(255, 255, 255, 0.45);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, #2F6FEB 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border-color: rgba(147, 197, 253, 0.32);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(47, 111, 235, 0.35);
 }
 
 .ai-chat-panel {
@@ -8187,9 +8188,9 @@ html.theme-transitioning .find-replace-card {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--surface-2);
-  border: 1px solid var(--border-med);
-  color: var(--text-1);
+  background: var(--accent-light);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8313,9 +8314,9 @@ html.theme-transitioning .find-replace-card {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--surface-2);
-  border: 1px solid var(--border-med);
-  color: var(--text-1);
+  background: var(--accent-light);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8440,9 +8441,9 @@ html.theme-transitioning .find-replace-card {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--surface-1);
-  border: 1px solid var(--border-med);
-  color: var(--text-1);
+  background: var(--accent-light);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8636,7 +8637,7 @@ html.theme-transitioning .find-replace-card {
   height: 32px;
   border-radius: 50%;
   border: none;
-  background: #0f172a;
+  background: var(--accent);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -8648,6 +8649,7 @@ html.theme-transitioning .find-replace-card {
 
 .ai-chat-send-btn:hover:not(:disabled) {
   transform: scale(1.05);
+  background: var(--accent-hover);
 }
 
 .ai-chat-send-btn:disabled {
@@ -8658,8 +8660,8 @@ html.theme-transitioning .find-replace-card {
 }
 
 [data-theme="dark"] .ai-chat-send-btn:not(:disabled) {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--accent);
+  color: #ffffff;
 }
 
 .ai-chat-composer-hint {

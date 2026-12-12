@@ -1593,8 +1593,6 @@ export function App() {
                 onOpenPagesSheet={() => setIsMobilePagesOpen(true)}
                 onToggleAddText={isMobileScreen ? undefined : () => setIsAddTextMode((v) => !v)}
                 isAddTextMode={isMobileScreen ? false : isAddTextMode}
-                onToggleAiText={() => setIsAiTextModalOpen(true)}
-                onOpenAiReview={() => setIsAiReviewModalOpen(true)}
                 isMobile={isMobileScreen}
               />
             )}
