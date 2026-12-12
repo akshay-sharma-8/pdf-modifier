@@ -3621,7 +3621,7 @@ body {
    ========================================================================== */
 .find-replace-panel {
   position: absolute;
-  top: 14px;
+  top: 56px;
   right: 18px;
   width: 370px;
   max-width: calc(100vw - 32px);
@@ -3630,7 +3630,7 @@ body {
   border-radius: 12px;
   padding: 8px 10px;
   box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.18), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
-  z-index: 60;
+  z-index: 120;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -5291,13 +5291,14 @@ html.theme-transitioning .find-replace-card {
 
   /* 6. Find & Replace Panel Mobile Modal */
   .find-replace-panel {
-    top: 6px;
+    top: 50px;
     left: 8px;
     right: 8px;
     width: auto;
     max-width: calc(100vw - 16px);
     padding: 12px;
     border-radius: 12px;
+    z-index: 120;
   }
 
   /* 7. Dropzone / Landing on Mobile — Perfectly Proportioned & Native Feel */
@@ -8893,10 +8894,10 @@ html.theme-transitioning .find-replace-card {
   box-shadow: 0 0 0 2px var(--accent), var(--shadow-md);
 }
 
-/* Find & Replace Input Focus Ring */
+/* Find & Replace Input Focus Ring (outer .fr-row:focus-within handles focus border) */
 .find-replace-panel input:focus {
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 2.5px var(--accent-light) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
   outline: none;
 }
 
