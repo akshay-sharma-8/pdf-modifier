@@ -197,7 +197,7 @@ export const AIReviewModal: React.FC<AIReviewModalProps> = ({
             {error && (
               <div className="ai-review-error">
                 <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
-                <span>{error}</span>
+                <ReviewError message={error} />
               </div>
             )}
 
@@ -327,7 +327,7 @@ export const AIReviewModal: React.FC<AIReviewModalProps> = ({
             {error && (
               <div className="ai-review-error">
                 <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
-                <span>{error}</span>
+                <ReviewError message={error} />
               </div>
             )}
 
@@ -374,3 +374,14 @@ export const AIReviewModal: React.FC<AIReviewModalProps> = ({
     </div>
   );
 };
+
+function ReviewError({ message }: { message: string }) {
+  if (!message.includes('Friday 1.8 is offline')) return <span>{message}</span>;
+  return (
+    <span style={{ overflowWrap: 'anywhere' }}>
+      Friday 1.8 is temporarily unavailable. To request access to our AI model, please email{' '}
+      <a href="mailto:akshaysharma.work08@gmail.com?subject=Friday%201.8%20access%20request"
+         style={{ color: 'inherit', textDecoration: 'underline' }}>akshaysharma.work08@gmail.com</a>.
+    </span>
+  );
+}
