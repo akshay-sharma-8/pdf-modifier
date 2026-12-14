@@ -76,7 +76,13 @@ function renderStarterIcon(kind: StarterPrompt['icon']) {
   }
 }
 
+const contactEmail = 'akshaysharma.work08@gmail.com';
+const offlineMessage = 'Friday 1.8 is temporarily unavailable. To request access to our AI model, please email ' + contactEmail + '.';
+
 function renderCleanMessage(content: string, isStreaming = false) {
+  if (content === offlineMessage) {
+    return <p>{offlineMessage.split(contactEmail)[0]}<a style={{color:'inherit',textDecoration:'underline',overflowWrap:'anywhere'}} href={'mailto:' + contactEmail + '?subject=Friday%201.8%20access%20request'}>{contactEmail}</a>.</p>;
+  }
   const cleaned = cleanAiText(content);
   const lines = cleaned.split('\n');
 
@@ -177,7 +183,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ sessionId, onOpenAiRevie
           if (updated.length > 0 && updated[updated.length - 1].role === 'assistant') {
             updated[updated.length - 1] = {
               role: 'assistant',
-              content: fullResponse,
+              content: fullResponse.startsWith('[ERROR: Friday 1.8 is offline') ? offlineMessage : fullResponse,
             };
           }
           return updated;
