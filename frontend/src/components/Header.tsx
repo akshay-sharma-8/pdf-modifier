@@ -1,3 +1,4 @@
+import {aiModel, selectAI, resetAI, unlocked} from '../services/api';
 import React, { useState, useRef, useEffect } from 'react';
 import { Download, FilePlus, Loader2, Keyboard, Search, Sun, Moon, MoreVertical, Bug, Layers } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
@@ -81,6 +82,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right: Actions & Tools */}
       <div className="header-actions">
+        <AccessMenu />
         {/* On Landing Page (no document open), always show Theme Toggle on both mobile and desktop! */}
         {!hasDocument && onToggleTheme && (
           <button
@@ -288,3 +290,31 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
   );
 };
+
+function AccessMenu(){
+ const ref=useRef<HTMLDialogElement>(null);
+ const [mode,setMode]=useState(aiModel);
+ const [error,setError]=useState('');
+ const [active,setActive]=useState(unlocked());
+ useEffect(()=>{const sync=()=>{setMode(aiModel);setActive(unlocked())};window.addEventListener('ai-change',sync);return()=>window.removeEventListener('ai-change',sync)},[]);
+ const button={padding:'9px 12px',background:'#245eea',color:'white',borderRadius:9,border:0,cursor:'pointer',fontWeight:600};
+ return <>
+ <button style={{...button,whiteSpace:'nowrap',fontSize:12}} onClick={()=>{setMode(aiModel);setError('');ref.current?.showModal()}}>AI access ▾</button>
+ <dialog ref={ref} style={{margin:'auto',padding:24,border:0,borderRadius:18,width:'min(400px,92vw)',background:'white',color:'#152443',whiteSpace:'normal',boxShadow:'0 16px 70px #10204544'}}>
+ <form style={{display:'grid',gap:14,fontSize:14,lineHeight:1.5,textAlign:'left'}} onSubmit={async e=>{
+ e.preventDefault();const form=e.currentTarget;
+ try{await selectAI(String(new FormData(form).get('code')),mode);form.reset();ref.current?.close()}catch(err){setError(String(err))}}}>
+ <strong style={{fontSize:20}}>PDF AI · {active?'Full access':'Free trial'}</strong>
+ {!active && <p>Try Gemini up to 3 times per day per IP, subject to availability. Email Akshay for full access and a model switch.</p>}
+ <a style={{...button,textAlign:'center',textDecoration:'none'}} href="mailto:akshaysharma.work08@gmail.com?subject=PDF%20AI%20access&body=Please%20send%20me%20a%20PDF%20AI%20invite%20code.">Request full access by email</a>
+ <small>akshaysharma.work08@gmail.com</small>
+ <input style={{padding:10,border:'1px solid #bac6df',borderRadius:8,color:'#152443',background:'white'}} name="code" type="password" autoComplete="off" placeholder={active?'Already unlocked':'Paste invite code'} />
+ <select aria-label="Choose AI model" style={{padding:10,color:'#152443',background:'white'}} value={mode} onChange={e=>setMode(e.target.value)}>
+ <option value="gemini">Gemini · Cloud</option><option value="local">Ollama · Akshay’s Mac only</option><option value="auto">Auto · Mac first, then Gemini</option></select>
+ <small>Relevant PDF text and prompts go to the selected provider. Auto sends them to Gemini if the Mac is unavailable.</small>
+ {error && <span role="alert" style={{color:'#b42318'}}>{error}</span>}
+ <button style={button}>{active?'Save model':'Unlock with code'}</button>
+ {active && <button type="button" onClick={()=>{resetAI();ref.current?.close()}}>Return to guest mode</button>}
+ <button type="button" onClick={()=>ref.current?.close()}>Close</button>
+ </form></dialog></>
+}

@@ -1,3 +1,4 @@
+import { aiModel } from '../services/api';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   ArrowUp,
@@ -297,9 +298,9 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ sessionId, onOpenAiRevie
               <div className="ai-chat-header-meta">
                 <div className="ai-chat-title-row">
                   <span className="ai-chat-title-text">PDF AI</span>
-                  <span className="ai-chat-model-pill" title="Friday 1.8">
+                  <span className="ai-chat-model-pill" title="Change model in AI access">
                     <span className="ai-chat-model-dot" aria-hidden="true" />
-                    Friday 1.8
+                    <ModelName />
                   </span>
                 </div>
               </div>
@@ -499,3 +500,9 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ sessionId, onOpenAiRevie
     </div>
   );
 };
+
+function ModelName(){
+ const [model,setModel]=useState(aiModel);
+ useEffect(()=>{const sync=()=>setModel(aiModel);window.addEventListener('ai-change',sync);return()=>window.removeEventListener('ai-change',sync)},[]);
+ return <>{model==='local'?'Ollama':model==='auto'?'Auto':'Gemini'}</>
+}

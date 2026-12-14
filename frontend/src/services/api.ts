@@ -26,38 +26,31 @@ export const getApiBase = (): string => {
 
 const API_BASE = getApiBase();
 
+export let aiModel = 'gemini';
 let access = '';
-async function privateAI(url: string, options: RequestInit) {
-  if (API_BASE !== 'https://pdf-modifier-mdag.onrender.com/api/pdf' ||
-      location.origin !== 'https://pdfmodify.vercel.app') {
-    throw new Error('Private AI is available at https://pdfmodify.vercel.app');
-  }
-  if (!access) {
-    access = await new Promise<string>((resolve) => {
-      const dialog = document.createElement('dialog');
-      dialog.style.cssText = 'margin:auto;padding:26px;max-width:min(420px,90vw);border:1px solid #ccd4e0;border-radius:16px;color:#142039;background:white;line-height:1.5';
-      dialog.innerHTML = `<form method="dialog" style="display:grid;gap:14px">
-        <strong>Unlock private PDF AI</strong>
-        <p>Use your Mac’s access code. If Ollama is unavailable or times out, relevant PDF text and your request will go to Google Gemini when configured.</p>
-        <input type="password" aria-label="Private PDF AI access code" placeholder="Paste PDF AI access code" autocomplete="off" style="padding:12px;border:1px solid #aaa;border-radius:8px" autofocus>
-        <button value="unlock" style="padding:12px;background:#245eea;color:white;border-radius:8px">Unlock for this page</button>
-        <button value="cancel">Cancel</button></form>`;
-      document.body.append(dialog);
-      dialog.onclose = () => {
-        resolve(dialog.returnValue === 'unlock' ? dialog.querySelector('input')!.value.trim() : '');
-        dialog.remove();
-      };
-      dialog.showModal();
-    });
-  }
-  if (!/^[a-f0-9]{64}$/.test(access)) {
-    access = '';
-    throw new Error('Use your private PDF AI code, never your Gemini API key.');
-  }
+export function resetAI() {
+  access = '';
+  aiModel = 'gemini';
+  window.dispatchEvent(new Event('ai-change'));
+}
+export async function selectAI(code:string, model:string) {
+  if (API_BASE !== 'https://pdf-modifier-mdag.onrender.com/api/pdf' || location.origin !== 'https://pdfmodify.vercel.app') throw Error('Use pdfmodify.vercel.app to unlock AI.');
+  const token = code.trim() || access;
+  if (!/^(?:[a-f0-9]{64}|[0-9]{10}\.[a-f0-9]{32}\.[a-f0-9]{64})$/.test(token)) throw Error('Enter your PDF AI invite code.');
+  const res = await fetch(API_BASE+'/access',{method:'POST',redirect:'error',headers:{'X-PDF-Owner':token}});
+  if (!res.ok) throw Error('Code invalid or expired. Request a new one.');
+  access = token;
+  aiModel = model;
+  window.dispatchEvent(new Event('ai-change'));
+}
+export function unlocked(){return !!access}
+async function privateAI(url:string, options:RequestInit){
   const headers = new Headers(options.headers);
-  headers.set('X-PDF-Owner', access);
-  const result = await fetch(url, {...options, headers, redirect:'error'});
-  if (result.status === 403) access = '';
+  if(access) headers.set('X-PDF-Owner',access);
+  headers.set('X-PDF-Model',aiModel);
+  const result = await fetch(url,{...options,headers,redirect:'error'});
+  if(result.status===403) resetAI();
+  if(result.status===429) throw Error((await result.json()).detail || 'AI limit reached.');
   return result;
 }
 
