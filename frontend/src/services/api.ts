@@ -26,34 +26,6 @@ export const getApiBase = (): string => {
 
 const API_BASE = getApiBase();
 
-export let aiModel = 'gemini';
-let access = '';
-export function resetAI() {
-  access = '';
-  aiModel = 'gemini';
-  window.dispatchEvent(new Event('ai-change'));
-}
-export async function selectAI(code:string, model:string) {
-  if (API_BASE !== 'https://pdf-modifier-mdag.onrender.com/api/pdf' || location.origin !== 'https://pdfmodify.vercel.app') throw Error('Use pdfmodify.vercel.app to unlock AI.');
-  const token = code.trim() || access;
-  if (!/^(?:[a-f0-9]{64}|[0-9]{10}\.[a-f0-9]{32}\.[a-f0-9]{64})$/.test(token)) throw Error('Enter your PDF AI invite code.');
-  const res = await fetch(API_BASE+'/access',{method:'POST',redirect:'error',headers:{'X-PDF-Owner':token}});
-  if (!res.ok) throw Error('Code invalid or expired. Request a new one.');
-  access = token;
-  aiModel = model;
-  window.dispatchEvent(new Event('ai-change'));
-}
-export function unlocked(){return !!access}
-async function privateAI(url:string, options:RequestInit){
-  const headers = new Headers(options.headers);
-  if(access) headers.set('X-PDF-Owner',access);
-  headers.set('X-PDF-Model',aiModel);
-  const result = await fetch(url,{...options,headers,redirect:'error'});
-  if(result.status===403) resetAI();
-  if(result.status===429) throw Error((await result.json()).detail || 'AI limit reached.');
-  return result;
-}
-
 // ── Keep-alive for Render free tier ────────────────────────────────────────
 // Render spins down free services after 15 min of inactivity → cold starts.
 // We ping the /health endpoint every 5 min to keep the server warm.
@@ -515,7 +487,7 @@ export async function generateAiDocumentReview(
   page?: number,
   model?: string
 ): Promise<AiReviewResponse> {
-  const res = await privateAI(`${API_BASE}/ai-review`, {
+  const res = await fetch(`${API_BASE}/ai-review`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -573,7 +545,7 @@ export async function getAiSuggestions(
   model?: string,
   options?: SuggestContextOptions
 ): Promise<string[]> {
-  const res = await privateAI(`${API_BASE}/suggest`, {
+  const res = await fetch(`${API_BASE}/suggest`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -600,7 +572,7 @@ export async function* chatWithPdf(
   mode: 'chat' | 'insert' = 'chat',
   signal?: AbortSignal
 ): AsyncGenerator<string, void, unknown> {
-  const res = await privateAI(`${API_BASE}/chat`, {
+  const res = await fetch(`${API_BASE}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal,
