@@ -26,6 +26,41 @@ export const getApiBase = (): string => {
 
 const API_BASE = getApiBase();
 
+let access = '';
+async function privateAI(url: string, options: RequestInit) {
+  if (API_BASE !== 'https://pdf-modifier-mdag.onrender.com/api/pdf' ||
+      location.origin !== 'https://pdfmodify.vercel.app') {
+    throw new Error('Private AI is available at https://pdfmodify.vercel.app');
+  }
+  if (!access) {
+    access = await new Promise<string>((resolve) => {
+      const dialog = document.createElement('dialog');
+      dialog.style.cssText = 'margin:auto;padding:26px;max-width:min(420px,90vw);border:1px solid #ccd4e0;border-radius:16px;color:#142039;background:white;line-height:1.5';
+      dialog.innerHTML = `<form method="dialog" style="display:grid;gap:14px">
+        <strong>Unlock private PDF AI</strong>
+        <p>Use your Mac’s access code. If Ollama is unavailable or times out, relevant PDF text and your request will go to Google Gemini when configured.</p>
+        <input type="password" aria-label="Private PDF AI access code" placeholder="Paste PDF AI access code" autocomplete="off" style="padding:12px;border:1px solid #aaa;border-radius:8px" autofocus>
+        <button value="unlock" style="padding:12px;background:#245eea;color:white;border-radius:8px">Unlock for this page</button>
+        <button value="cancel">Cancel</button></form>`;
+      document.body.append(dialog);
+      dialog.onclose = () => {
+        resolve(dialog.returnValue === 'unlock' ? dialog.querySelector('input')!.value.trim() : '');
+        dialog.remove();
+      };
+      dialog.showModal();
+    });
+  }
+  if (!/^[a-f0-9]{64}$/.test(access)) {
+    access = '';
+    throw new Error('Use your private PDF AI code, never your Gemini API key.');
+  }
+  const headers = new Headers(options.headers);
+  headers.set('X-PDF-Owner', access);
+  const result = await fetch(url, {...options, headers, redirect:'error'});
+  if (result.status === 403) access = '';
+  return result;
+}
+
 // ── Keep-alive for Render free tier ────────────────────────────────────────
 // Render spins down free services after 15 min of inactivity → cold starts.
 // We ping the /health endpoint every 5 min to keep the server warm.
@@ -487,7 +522,7 @@ export async function generateAiDocumentReview(
   page?: number,
   model?: string
 ): Promise<AiReviewResponse> {
-  const res = await fetch(`${API_BASE}/ai-review`, {
+  const res = await privateAI(`${API_BASE}/ai-review`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -545,7 +580,7 @@ export async function getAiSuggestions(
   model?: string,
   options?: SuggestContextOptions
 ): Promise<string[]> {
-  const res = await fetch(`${API_BASE}/suggest`, {
+  const res = await privateAI(`${API_BASE}/suggest`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -572,7 +607,7 @@ export async function* chatWithPdf(
   mode: 'chat' | 'insert' = 'chat',
   signal?: AbortSignal
 ): AsyncGenerator<string, void, unknown> {
-  const res = await fetch(`${API_BASE}/chat`, {
+  const res = await privateAI(`${API_BASE}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal,
